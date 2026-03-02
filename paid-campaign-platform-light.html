@@ -1,0 +1,1555 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>TAP Campaign Platform</title>
+<link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --bg: #f5f6fa;
+    --white: #ffffff;
+    --primary: #2563eb;
+    --primary-light: #eff4ff;
+    --primary-mid: #dbeafe;
+    --text: #111827;
+    --text-2: #374151;
+    --muted: #6b7280;
+    --muted-light: #9ca3af;
+    --border: #e5e7eb;
+    --border-light: #f3f4f6;
+    --green: #16a34a;
+    --green-bg: #f0fdf4;
+    --green-border: #bbf7d0;
+    --yellow: #d97706;
+    --yellow-bg: #fffbeb;
+    --yellow-border: #fde68a;
+    --red: #dc2626;
+    --red-bg: #fef2f2;
+    --red-border: #fecaca;
+    --blue-bg: #eff6ff;
+    --blue-border: #bfdbfe;
+    --sidebar-w: 220px;
+    --header-h: 56px;
+    --shadow: 0 1px 3px rgba(0,0,0,0.08), 0 1px 2px rgba(0,0,0,0.04);
+    --shadow-md: 0 4px 6px rgba(0,0,0,0.05), 0 2px 4px rgba(0,0,0,0.04);
+  }
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+  body {
+    font-family: 'Plus Jakarta Sans', sans-serif;
+    background: var(--bg);
+    color: var(--text);
+    font-size: 14px;
+    line-height: 1.5;
+  }
+
+  /* ── HEADER ── */
+  .header {
+    position: fixed; top: 0; left: 0; right: 0; height: var(--header-h);
+    background: var(--white);
+    border-bottom: 1px solid var(--border);
+    display: flex; align-items: center;
+    padding: 0 20px 0 0;
+    z-index: 100;
+    box-shadow: var(--shadow);
+  }
+  .header-logo {
+    width: var(--sidebar-w);
+    display: flex; align-items: center; gap: 9px;
+    padding: 0 20px;
+    border-right: 1px solid var(--border);
+    height: 100%;
+  }
+  .logo-icon {
+    width: 30px; height: 30px; border-radius: 8px;
+    background: var(--primary);
+    display: flex; align-items: center; justify-content: center;
+    color: white; font-size: 14px; font-weight: 800;
+  }
+  .logo-text { font-size: 15px; font-weight: 700; color: var(--text); }
+  .logo-text span { color: var(--primary); }
+  .header-center { flex: 1; padding: 0 20px; }
+  .role-tabs {
+    display: inline-flex; background: var(--bg);
+    border: 1px solid var(--border); border-radius: 8px; padding: 3px; gap: 2px;
+  }
+  .role-tab {
+    padding: 5px 14px; border-radius: 6px; font-size: 12px; font-weight: 600;
+    cursor: pointer; border: none; background: none; color: var(--muted);
+    transition: all .15s;
+  }
+  .role-tab.active { background: var(--white); color: var(--primary); box-shadow: var(--shadow); }
+  .header-right { display: flex; align-items: center; gap: 12px; }
+  .header-icon-btn {
+    width: 34px; height: 34px; border-radius: 8px; border: 1px solid var(--border);
+    background: var(--white); display: flex; align-items: center; justify-content: center;
+    cursor: pointer; color: var(--muted); font-size: 15px; transition: all .15s;
+  }
+  .header-icon-btn:hover { border-color: var(--primary); color: var(--primary); }
+  .header-avatar {
+    width: 32px; height: 32px; border-radius: 50%;
+    background: linear-gradient(135deg, #2563eb, #7c3aed);
+    display: flex; align-items: center; justify-content: center;
+    color: white; font-size: 12px; font-weight: 700; cursor: pointer;
+  }
+
+  /* ── LAYOUT ── */
+  .app { display: flex; padding-top: var(--header-h); min-height: 100vh; }
+
+  /* ── SIDEBAR ── */
+  .sidebar {
+    width: var(--sidebar-w); min-height: calc(100vh - var(--header-h));
+    background: var(--white);
+    border-right: 1px solid var(--border);
+    position: fixed; top: var(--header-h); left: 0; bottom: 0;
+    overflow-y: auto; padding: 16px 0;
+  }
+  .sidebar-section { margin-bottom: 4px; }
+  .sidebar-group-label {
+    font-size: 10px; font-weight: 700; text-transform: uppercase; letter-spacing: 1px;
+    color: var(--muted-light); padding: 12px 16px 4px;
+  }
+  .sidebar-item {
+    display: flex; align-items: center; gap: 9px;
+    padding: 8px 16px; font-size: 13px; font-weight: 500;
+    color: var(--muted); cursor: pointer;
+    border-radius: 0; transition: all .12s;
+    position: relative;
+  }
+  .sidebar-item:hover { color: var(--text); background: var(--bg); }
+  .sidebar-item.active {
+    color: var(--primary); background: var(--primary-light);
+    font-weight: 600;
+  }
+  .sidebar-item.active::before {
+    content: ''; position: absolute; left: 0; top: 0; bottom: 0;
+    width: 3px; background: var(--primary); border-radius: 0 2px 2px 0;
+  }
+  .sidebar-icon { font-size: 15px; width: 18px; text-align: center; flex-shrink: 0; }
+  .sidebar-badge {
+    margin-left: auto; font-size: 10px; font-weight: 700;
+    padding: 1px 6px; border-radius: 99px;
+    background: var(--primary-mid); color: var(--primary);
+  }
+  .sidebar-badge.alert { background: #fee2e2; color: var(--red); }
+  .sidebar-badge.warn { background: var(--yellow-bg); color: var(--yellow); }
+  .sidebar-divider { border: none; border-top: 1px solid var(--border); margin: 8px 16px; }
+
+  /* ── MAIN ── */
+  .main { margin-left: var(--sidebar-w); flex: 1; padding: 24px 28px; }
+
+  /* ── VIEWS ── */
+  .view { display: none; }
+  .view.active { display: block; }
+
+  /* ── PAGE HEADER ── */
+  .page-header { margin-bottom: 22px; display: flex; justify-content: space-between; align-items: flex-start; }
+  .page-title-block {}
+  .page-title { font-size: 22px; font-weight: 800; color: var(--text); letter-spacing: -0.3px; }
+  .page-sub { font-size: 13px; color: var(--muted); margin-top: 2px; }
+
+  /* ── BUTTONS ── */
+  .btn {
+    display: inline-flex; align-items: center; gap: 6px;
+    padding: 7px 14px; border-radius: 7px;
+    font-size: 13px; font-weight: 600;
+    cursor: pointer; border: none; transition: all .15s;
+    font-family: 'Plus Jakarta Sans', sans-serif; text-decoration: none;
+    white-space: nowrap;
+  }
+  .btn-primary { background: var(--primary); color: white; }
+  .btn-primary:hover { background: #1d4ed8; }
+  .btn-outline { background: var(--white); border: 1px solid var(--border); color: var(--text-2); }
+  .btn-outline:hover { border-color: #9ca3af; background: var(--bg); }
+  .btn-sm { padding: 5px 10px; font-size: 12px; }
+  .btn-green { background: var(--green-bg); color: var(--green); border: 1px solid var(--green-border); }
+  .btn-green:hover { background: #dcfce7; }
+  .btn-red { background: var(--red-bg); color: var(--red); border: 1px solid var(--red-border); }
+  .btn-pause { background: var(--white); border: 1.5px solid var(--border); color: var(--text-2); font-weight: 700; font-size: 12px; padding: 5px 12px; border-radius: 6px; }
+  .btn-launch { background: var(--primary); color: white; font-weight: 700; font-size: 12px; padding: 5px 14px; border-radius: 6px; border: none; cursor: pointer; }
+
+  /* ── CARD ── */
+  .card {
+    background: var(--white); border: 1px solid var(--border);
+    border-radius: 10px; padding: 20px;
+    box-shadow: var(--shadow); margin-bottom: 18px;
+  }
+  .card-title {
+    font-size: 13px; font-weight: 700; color: var(--text-2);
+    margin-bottom: 16px; display: flex; align-items: center; justify-content: space-between;
+  }
+
+  /* ── STATS ── */
+  .stats-grid { display: grid; grid-template-columns: repeat(4,1fr); gap: 14px; margin-bottom: 20px; }
+  .stat-card {
+    background: var(--white); border: 1px solid var(--border);
+    border-radius: 10px; padding: 18px 20px;
+    box-shadow: var(--shadow);
+  }
+  .stat-label { font-size: 12px; font-weight: 600; color: var(--muted); margin-bottom: 8px; }
+  .stat-value { font-size: 26px; font-weight: 800; color: var(--text); letter-spacing: -0.5px; }
+  .stat-delta { font-size: 12px; margin-top: 5px; display: flex; align-items: center; gap: 4px; }
+  .delta-up { color: var(--green); }
+  .delta-down { color: var(--red); }
+  .delta-neutral { color: var(--muted); }
+
+  /* ── TABLE ── */
+  .table-wrap { background: var(--white); border: 1px solid var(--border); border-radius: 10px; overflow: hidden; box-shadow: var(--shadow); }
+  .table { width: 100%; border-collapse: collapse; }
+  .table thead tr { border-bottom: 1px solid var(--border); background: var(--border-light); }
+  .table th {
+    font-size: 11px; font-weight: 700; text-transform: uppercase; letter-spacing: 0.5px;
+    color: var(--muted); text-align: left; padding: 10px 14px;
+    white-space: nowrap;
+  }
+  .table td { padding: 12px 14px; font-size: 13px; color: var(--text-2); border-bottom: 1px solid var(--border-light); }
+  .table tbody tr:last-child td { border-bottom: none; }
+  .table tbody tr:hover td { background: #fafafa; }
+  .table .cb { width: 36px; }
+  input[type="checkbox"] { width: 14px; height: 14px; accent-color: var(--primary); cursor: pointer; }
+
+  /* ── BADGE ── */
+  .badge {
+    display: inline-flex; align-items: center; gap: 4px;
+    padding: 2px 8px; border-radius: 99px;
+    font-size: 11px; font-weight: 600; white-space: nowrap;
+  }
+  .badge-green { background: var(--green-bg); color: var(--green); border: 1px solid var(--green-border); }
+  .badge-yellow { background: var(--yellow-bg); color: var(--yellow); border: 1px solid var(--yellow-border); }
+  .badge-red { background: var(--red-bg); color: var(--red); border: 1px solid var(--red-border); }
+  .badge-blue { background: var(--blue-bg); color: var(--primary); border: 1px solid var(--blue-border); }
+  .badge-gray { background: var(--bg); color: var(--muted); border: 1px solid var(--border); }
+
+  /* ── AVATAR ── */
+  .avatar {
+    width: 30px; height: 30px; border-radius: 50%;
+    display: flex; align-items: center; justify-content: center;
+    font-size: 12px; font-weight: 700; color: white; flex-shrink: 0;
+  }
+  .creator-cell { display: flex; align-items: center; gap: 9px; }
+  .creator-name { font-size: 13px; font-weight: 600; color: var(--text); }
+  .creator-handle { font-size: 11px; color: var(--muted); }
+
+  /* ── PROGRESS ── */
+  .progress-bar { background: var(--border); border-radius: 99px; height: 5px; overflow: hidden; }
+  .progress-fill { height: 100%; border-radius: 99px; background: var(--primary); }
+
+  /* ── FILTER ROW ── */
+  .filter-row { display: flex; align-items: center; gap: 10px; margin-bottom: 16px; flex-wrap: wrap; }
+  .search-box {
+    display: flex; align-items: center; gap: 8px;
+    background: var(--white); border: 1px solid var(--border);
+    border-radius: 7px; padding: 7px 12px;
+    box-shadow: var(--shadow);
+  }
+  .search-box input {
+    border: none; outline: none; font-size: 13px;
+    font-family: 'Plus Jakarta Sans', sans-serif;
+    color: var(--text); background: none; width: 200px;
+  }
+  .search-box input::placeholder { color: var(--muted-light); }
+  .filter-select {
+    background: var(--white); border: 1px solid var(--border);
+    border-radius: 7px; padding: 7px 12px;
+    font-size: 13px; font-family: 'Plus Jakarta Sans', sans-serif;
+    color: var(--text-2); outline: none; cursor: pointer;
+    box-shadow: var(--shadow);
+  }
+  .tab-row { display: flex; border-bottom: 1px solid var(--border); margin-bottom: 20px; gap: 0; }
+  .tab-item {
+    padding: 10px 18px; font-size: 13px; font-weight: 600;
+    color: var(--muted); cursor: pointer; border-bottom: 2px solid transparent;
+    margin-bottom: -1px; transition: all .15s;
+  }
+  .tab-item:hover { color: var(--text); }
+  .tab-item.active { color: var(--primary); border-bottom-color: var(--primary); }
+
+  /* ── PIPELINE ── */
+  .pipeline { display: flex; gap: 12px; margin-bottom: 20px; }
+  .pipe-card {
+    flex: 1; background: var(--white); border: 1px solid var(--border);
+    border-radius: 10px; padding: 16px; text-align: center;
+    box-shadow: var(--shadow); position: relative;
+  }
+  .pipe-card.active-pipe { border-color: var(--primary); background: var(--primary-light); }
+  .pipe-arrow {
+    display: flex; align-items: center; color: var(--border);
+    font-size: 18px; flex-shrink: 0; margin-top: -6px;
+  }
+  .pipe-num { font-size: 24px; font-weight: 800; color: var(--text); }
+  .pipe-num.green { color: var(--green); }
+  .pipe-num.blue { color: var(--primary); }
+  .pipe-label { font-size: 11px; color: var(--muted); margin-top: 2px; font-weight: 600; }
+
+  /* ── MODAL ── */
+  .modal-overlay {
+    display: none; position: fixed; inset: 0; z-index: 200;
+    background: rgba(17,24,39,0.4); backdrop-filter: blur(3px);
+    align-items: center; justify-content: center;
+  }
+  .modal-overlay.open { display: flex; }
+  .modal {
+    background: var(--white); border: 1px solid var(--border);
+    border-radius: 14px; width: 520px; max-height: 88vh; overflow-y: auto;
+    padding: 26px; box-shadow: 0 20px 60px rgba(0,0,0,0.15);
+    animation: modalIn .18s ease;
+  }
+  @keyframes modalIn { from { opacity:0; transform:translateY(10px); } to { opacity:1; transform:none; } }
+  .modal-header { display: flex; justify-content: space-between; align-items: flex-start; margin-bottom: 20px; }
+  .modal-title { font-size: 17px; font-weight: 800; }
+  .modal-close { background: none; border: none; color: var(--muted); font-size: 18px; cursor: pointer; width: 28px; height: 28px; border-radius: 6px; display:flex;align-items:center;justify-content:center; }
+  .modal-close:hover { background: var(--bg); color: var(--text); }
+
+  /* ── FORM ── */
+  .form-group { margin-bottom: 14px; }
+  .form-label { font-size: 12px; font-weight: 600; color: var(--text-2); margin-bottom: 5px; display: block; }
+  .form-input {
+    width: 100%; background: var(--white); border: 1px solid var(--border);
+    border-radius: 7px; padding: 8px 12px; color: var(--text);
+    font-size: 13px; font-family: 'Plus Jakarta Sans', sans-serif;
+    outline: none; transition: border .15s;
+  }
+  .form-input:focus { border-color: var(--primary); box-shadow: 0 0 0 3px rgba(37,99,235,0.08); }
+  .form-input::placeholder { color: var(--muted-light); }
+  textarea.form-input { resize: vertical; min-height: 72px; }
+  .form-row { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+  .form-section-title { font-size: 12px; font-weight: 700; color: var(--muted); text-transform: uppercase; letter-spacing: 0.5px; margin: 18px 0 10px; }
+
+  /* ── STEP TRACKER ── */
+  .step-tracker { display: flex; flex-direction: column; }
+  .step-item { display: flex; gap: 12px; }
+  .step-line-col { display: flex; flex-direction: column; align-items: center; }
+  .step-dot {
+    width: 26px; height: 26px; border-radius: 50%;
+    display: flex; align-items: center; justify-content: center;
+    font-size: 11px; font-weight: 700; flex-shrink: 0;
+  }
+  .step-dot.done { background: var(--green); color: white; }
+  .step-dot.current { background: var(--primary); color: white; }
+  .step-dot.todo { background: var(--border); color: var(--muted); }
+  .step-connector { width: 1px; flex: 1; min-height: 18px; background: var(--border); margin: 3px 0; }
+  .step-content { padding-bottom: 18px; flex: 1; padding-top: 3px; }
+  .step-name { font-size: 13px; font-weight: 600; color: var(--text); margin-bottom: 2px; }
+  .step-desc { font-size: 12px; color: var(--muted); }
+
+  /* ── ACTIVITY ── */
+  .activity-item {
+    display: flex; gap: 12px; align-items: flex-start;
+    padding: 12px 0; border-bottom: 1px solid var(--border-light);
+  }
+  .activity-item:last-child { border-bottom: none; }
+  .activity-icon {
+    width: 32px; height: 32px; border-radius: 8px;
+    display: flex; align-items: center; justify-content: center; font-size: 14px; flex-shrink: 0;
+  }
+  .activity-text { font-size: 13px; color: var(--text-2); line-height: 1.5; }
+  .activity-time { font-size: 11px; color: var(--muted-light); margin-top: 2px; }
+
+  /* ── CAMPAIGN LIST ITEM ── */
+  .campaign-item {
+    background: var(--white); border: 1px solid var(--border);
+    border-radius: 10px; padding: 18px 20px; margin-bottom: 10px;
+    box-shadow: var(--shadow); cursor: pointer; transition: all .15s;
+    display: flex; align-items: center; gap: 16px;
+  }
+  .campaign-item:hover { border-color: #93c5fd; box-shadow: var(--shadow-md); }
+  .campaign-item-info { flex: 1; }
+  .campaign-brand-label { font-size: 11px; font-weight: 700; color: var(--muted); text-transform: uppercase; letter-spacing: 0.5px; margin-bottom: 3px; }
+  .campaign-name { font-size: 15px; font-weight: 700; color: var(--text); margin-bottom: 8px; }
+  .campaign-tags { display: flex; gap: 6px; flex-wrap: wrap; }
+  .campaign-stats { display: flex; gap: 24px; flex-shrink: 0; }
+  .campaign-stat { text-align: center; }
+  .campaign-stat-val { font-size: 16px; font-weight: 800; color: var(--text); }
+  .campaign-stat-label { font-size: 10px; color: var(--muted); margin-top: 1px; font-weight: 600; text-transform: uppercase; }
+  .campaign-actions { flex-shrink: 0; display: flex; gap: 8px; align-items: center; }
+
+  /* ── EMAIL PREVIEW ── */
+  .email-preview {
+    background: var(--bg); border: 1px solid var(--border);
+    border-radius: 8px; padding: 18px; font-size: 13px; line-height: 1.7;
+  }
+  .email-header-row { display: flex; gap: 8px; align-items: baseline; margin-bottom: 4px; font-size: 12px; }
+  .email-field-label { color: var(--muted); width: 45px; flex-shrink: 0; font-weight: 600; }
+  .email-body { color: var(--text-2); padding-top: 14px; border-top: 1px solid var(--border); }
+
+  /* ── MISC ── */
+  .flex { display: flex; }
+  .items-center { align-items: center; }
+  .justify-between { justify-content: space-between; }
+  .gap-8 { gap: 8px; }
+  .gap-10 { gap: 10px; }
+  .gap-12 { gap: 12px; }
+  .mt-16 { margin-top: 16px; }
+  .grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 18px; }
+  .text-muted { color: var(--muted); font-size: 12px; }
+  .text-link { color: var(--primary); font-weight: 600; text-decoration: none; cursor: pointer; }
+  .text-link:hover { text-decoration: underline; }
+  .section-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 14px; }
+  .section-title { font-size: 14px; font-weight: 700; color: var(--text); }
+
+  /* PORTAL HERO */
+  .portal-hero {
+    background: linear-gradient(135deg, #eff6ff, #f0fdf4);
+    border: 1px solid var(--blue-border);
+    border-radius: 12px; padding: 22px 24px; margin-bottom: 22px;
+  }
+  .qualify-banner {
+    background: var(--green-bg); border: 1px solid var(--green-border);
+    border-radius: 8px; padding: 10px 14px; margin-bottom: 16px;
+    display: flex; align-items: center; gap: 8px;
+    font-size: 13px; font-weight: 600; color: var(--green);
+  }
+
+  ::-webkit-scrollbar { width: 5px; }
+  ::-webkit-scrollbar-track { background: transparent; }
+  ::-webkit-scrollbar-thumb { background: var(--border); border-radius: 99px; }
+
+  @media (max-width: 900px) {
+    .stats-grid { grid-template-columns: repeat(2,1fr); }
+    .grid-2 { grid-template-columns: 1fr; }
+  }
+</style>
+</head>
+<body>
+
+<!-- HEADER -->
+<header class="header">
+  <div class="header-logo">
+    <div class="logo-icon">T</div>
+    <div class="logo-text">TAP<span>.</span>Studio</div>
+  </div>
+  <div class="header-center">
+    <div class="role-tabs">
+      <button class="role-tab active" onclick="switchRole('agency')">🏢 Agency View</button>
+      <button class="role-tab" onclick="switchRole('creator')">⭐ Creator Portal</button>
+    </div>
+  </div>
+  <div class="header-right">
+    <div class="header-icon-btn">🔔</div>
+    <div class="header-icon-btn">⚙️</div>
+    <div class="header-avatar">A</div>
+  </div>
+</header>
+
+<!-- ======================== AGENCY APP ======================== -->
+<div id="agency-app" class="app">
+  <!-- SIDEBAR -->
+  <aside class="sidebar">
+    <div class="sidebar-section">
+      <div class="sidebar-item active" onclick="showPage('dashboard', this)">
+        <span class="sidebar-icon">⊞</span> Dashboard
+      </div>
+      <div class="sidebar-item" onclick="showPage('analytics', this)">
+        <span class="sidebar-icon">📊</span> Reporting
+      </div>
+    </div>
+    <hr class="sidebar-divider">
+    <div class="sidebar-section">
+      <div class="sidebar-group-label">Campaigns</div>
+      <div class="sidebar-item" onclick="showPage('campaigns', this)">
+        <span class="sidebar-icon">🚀</span> Campaigns
+        <span class="sidebar-badge">12</span>
+      </div>
+      <div class="sidebar-item" onclick="showPage('optins', this)">
+        <span class="sidebar-icon">📥</span> Opt-In Review
+        <span class="sidebar-badge alert">8</span>
+      </div>
+      <div class="sidebar-item" onclick="showPage('tracking', this)">
+        <span class="sidebar-icon">🎯</span> Deliverables
+      </div>
+      <div class="sidebar-item" onclick="showPage('drafts', this)">
+        <span class="sidebar-icon">📝</span> Draft Review
+        <span class="sidebar-badge warn">3</span>
+      </div>
+    </div>
+    <hr class="sidebar-divider">
+    <div class="sidebar-section">
+      <div class="sidebar-group-label">Creators</div>
+      <div class="sidebar-item" onclick="showPage('creators', this)">
+        <span class="sidebar-icon">👥</span> Creator Database
+      </div>
+    </div>
+    <hr class="sidebar-divider">
+    <div class="sidebar-section">
+      <div class="sidebar-group-label">Finance & Comms</div>
+      <div class="sidebar-item" onclick="showPage('payments', this)">
+        <span class="sidebar-icon">💳</span> Payments
+        <span class="sidebar-badge warn">5</span>
+      </div>
+      <div class="sidebar-item" onclick="showPage('emails', this)">
+        <span class="sidebar-icon">✉️</span> Email Sequences
+      </div>
+    </div>
+    <hr class="sidebar-divider">
+    <div class="sidebar-section">
+      <div class="sidebar-item" onclick="showPage('settings', this)">
+        <span class="sidebar-icon">⚙️</span> Settings
+      </div>
+    </div>
+  </aside>
+
+  <!-- MAIN -->
+  <main class="main">
+
+    <!-- DASHBOARD -->
+    <div id="page-dashboard" class="view active">
+      <div class="page-header">
+        <div class="page-title-block">
+          <div class="page-title">Dashboard</div>
+          <div class="page-sub">Overview across all brands and campaigns</div>
+        </div>
+        <div class="flex gap-10 items-center">
+          <select class="filter-select"><option>Last 30 days</option><option>Last 7 days</option><option>This quarter</option></select>
+          <button class="btn btn-primary" onclick="openModal('create-campaign-modal')">+ New Campaign</button>
+        </div>
+      </div>
+
+      <div class="stats-grid">
+        <div class="stat-card">
+          <div class="stat-label">Active Campaigns</div>
+          <div class="stat-value">45</div>
+          <div class="stat-delta delta-up">↑ 8 this month</div>
+        </div>
+        <div class="stat-card">
+          <div class="stat-label">Total GMV (MTD)</div>
+          <div class="stat-value">$2.4M</div>
+          <div class="stat-delta delta-up">↑ 18% vs last month</div>
+        </div>
+        <div class="stat-card">
+          <div class="stat-label">Pending Reviews</div>
+          <div class="stat-value" style="color:var(--yellow)">8</div>
+          <div class="stat-delta delta-neutral">Opt-ins awaiting approval</div>
+        </div>
+        <div class="stat-card">
+          <div class="stat-label">Payments Due</div>
+          <div class="stat-value">$48K</div>
+          <div class="stat-delta delta-down">5 creators pending</div>
+        </div>
+      </div>
+
+      <!-- Pipeline -->
+      <div class="card">
+        <div class="card-title">Campaign Pipeline</div>
+        <div class="pipeline">
+          <div class="pipe-card">
+            <div class="pipe-num green">312</div>
+            <div class="pipe-label">Opted In</div>
+          </div>
+          <div class="pipe-arrow">›</div>
+          <div class="pipe-card">
+            <div class="pipe-num green">187</div>
+            <div class="pipe-label">Approved</div>
+          </div>
+          <div class="pipe-arrow">›</div>
+          <div class="pipe-card active-pipe">
+            <div class="pipe-num blue">94</div>
+            <div class="pipe-label">Sample Shipped</div>
+          </div>
+          <div class="pipe-arrow">›</div>
+          <div class="pipe-card">
+            <div class="pipe-num">63</div>
+            <div class="pipe-label">Draft Submitted</div>
+          </div>
+          <div class="pipe-arrow">›</div>
+          <div class="pipe-card">
+            <div class="pipe-num">41</div>
+            <div class="pipe-label">Video Posted</div>
+          </div>
+          <div class="pipe-arrow">›</div>
+          <div class="pipe-card">
+            <div class="pipe-num">28</div>
+            <div class="pipe-label">Paid Out</div>
+          </div>
+        </div>
+      </div>
+
+      <div class="grid-2">
+        <div class="card" style="margin-bottom:0">
+          <div class="card-title">Recent Activity</div>
+          <div class="activity-item">
+            <div class="activity-icon" style="background:#f0fdf4">✅</div>
+            <div><div class="activity-text"><strong>@glowwithme.tt</strong> submitted draft for <strong>Laneige Summer Glow</strong></div><div class="activity-time">12 min ago</div></div>
+          </div>
+          <div class="activity-item">
+            <div class="activity-icon" style="background:#eff6ff">📥</div>
+            <div><div class="activity-text"><strong>3 creators</strong> opted into <strong>Beauty Retainer Q3</strong></div><div class="activity-time">1 hour ago</div></div>
+          </div>
+          <div class="activity-item">
+            <div class="activity-icon" style="background:#fffbeb">💳</div>
+            <div><div class="activity-text">Payment <strong>$1,200</strong> processed to <strong>@stylewithjess</strong></div><div class="activity-time">3 hours ago</div></div>
+          </div>
+          <div class="activity-item">
+            <div class="activity-icon" style="background:#eff6ff">🚀</div>
+            <div><div class="activity-text"><strong>Nike x Summer Drop</strong> campaign launched — 45 slots open</div><div class="activity-time">Yesterday</div></div>
+          </div>
+        </div>
+        <div class="card" style="margin-bottom:0">
+          <div class="card-title">Top Campaigns by GMV</div>
+          <div style="display:flex;flex-direction:column;gap:13px">
+            <div><div class="flex justify-between" style="font-size:13px;margin-bottom:5px"><span>Laneige Summer Glow</span><strong>$420K</strong></div><div class="progress-bar"><div class="progress-fill" style="width:85%"></div></div></div>
+            <div><div class="flex justify-between" style="font-size:13px;margin-bottom:5px"><span>Nike x Drop Summer</span><strong>$310K</strong></div><div class="progress-bar"><div class="progress-fill" style="width:62%"></div></div></div>
+            <div><div class="flex justify-between" style="font-size:13px;margin-bottom:5px"><span>CeraVe Hydration</span><strong>$215K</strong></div><div class="progress-bar"><div class="progress-fill" style="width:43%"></div></div></div>
+            <div><div class="flex justify-between" style="font-size:13px;margin-bottom:5px"><span>Maybelline Hero Q3</span><strong>$188K</strong></div><div class="progress-bar"><div class="progress-fill" style="width:37%"></div></div></div>
+            <div><div class="flex justify-between" style="font-size:13px;margin-bottom:5px"><span>Fenty Beauty Launch</span><strong>$97K</strong></div><div class="progress-bar"><div class="progress-fill" style="width:20%"></div></div></div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- CAMPAIGNS -->
+    <div id="page-campaigns" class="view">
+      <div class="page-header">
+        <div class="page-title-block">
+          <div class="page-title">Campaigns</div>
+          <div class="page-sub">Manage all paid collaborations across brands</div>
+        </div>
+        <button class="btn btn-primary" onclick="openModal('create-campaign-modal')">+ New Campaign</button>
+      </div>
+      <div class="filter-row">
+        <div class="search-box"><span style="color:var(--muted-light);font-size:14px">🔍</span><input placeholder="Search campaigns..." /></div>
+        <select class="filter-select"><option>All Types</option><option>Retainer</option><option>Hero</option><option>Mass</option><option>Seasonal</option></select>
+        <select class="filter-select"><option>All Brands</option><option>Laneige</option><option>Nike</option><option>CeraVe</option></select>
+        <select class="filter-select"><option>All Status</option><option>Active</option><option>Upcoming</option><option>Completed</option></select>
+      </div>
+
+      <div class="campaign-item" onclick="showPage('tracking', document.querySelector('[onclick*=tracking]'))">
+        <div class="campaign-item-info">
+          <div class="campaign-brand-label">Laneige</div>
+          <div class="campaign-name">Summer Glow Retainer Q3</div>
+          <div class="campaign-tags">
+            <span class="badge badge-gray">💄 Beauty</span>
+            <span class="badge badge-gray">Retainer</span>
+            <span class="badge badge-gray">Flat Fee + Commission</span>
+            <span class="badge badge-green">Active</span>
+          </div>
+        </div>
+        <div class="campaign-stats">
+          <div class="campaign-stat"><div class="campaign-stat-val">32</div><div class="campaign-stat-label">Creators</div></div>
+          <div class="campaign-stat"><div class="campaign-stat-val">$500+5%</div><div class="campaign-stat-label">Pay</div></div>
+          <div class="campaign-stat"><div class="campaign-stat-val">3</div><div class="campaign-stat-label">Videos</div></div>
+        </div>
+        <div class="campaign-actions">
+          <span class="badge badge-yellow">8 pending</span>
+          <button class="btn btn-outline btn-sm">Manage →</button>
+        </div>
+      </div>
+
+      <div class="campaign-item">
+        <div class="campaign-item-info">
+          <div class="campaign-brand-label">Nike</div>
+          <div class="campaign-name">Summer Drop Hero Campaign</div>
+          <div class="campaign-tags">
+            <span class="badge badge-gray">👟 Lifestyle</span>
+            <span class="badge badge-gray">Hero</span>
+            <span class="badge badge-gray">Flat Fee</span>
+            <span class="badge badge-green">Active</span>
+          </div>
+        </div>
+        <div class="campaign-stats">
+          <div class="campaign-stat"><div class="campaign-stat-val">15</div><div class="campaign-stat-label">Creators</div></div>
+          <div class="campaign-stat"><div class="campaign-stat-val">$1,200</div><div class="campaign-stat-label">Pay</div></div>
+          <div class="campaign-stat"><div class="campaign-stat-val">1</div><div class="campaign-stat-label">Videos</div></div>
+        </div>
+        <div class="campaign-actions">
+          <span class="badge badge-blue">Draft Required</span>
+          <button class="btn btn-outline btn-sm">Manage →</button>
+        </div>
+      </div>
+
+      <div class="campaign-item">
+        <div class="campaign-item-info">
+          <div class="campaign-brand-label">CeraVe</div>
+          <div class="campaign-name">Hydration Heroes — Mass Testing</div>
+          <div class="campaign-tags">
+            <span class="badge badge-gray">🧴 Skincare</span>
+            <span class="badge badge-gray">Mass</span>
+            <span class="badge badge-gray">Commission Only</span>
+            <span class="badge badge-green">Active</span>
+          </div>
+        </div>
+        <div class="campaign-stats">
+          <div class="campaign-stat"><div class="campaign-stat-val">80</div><div class="campaign-stat-label">Creators</div></div>
+          <div class="campaign-stat"><div class="campaign-stat-val">12%</div><div class="campaign-stat-label">Commission</div></div>
+          <div class="campaign-stat"><div class="campaign-stat-val">2</div><div class="campaign-stat-label">Videos</div></div>
+        </div>
+        <div class="campaign-actions">
+          <span class="badge badge-gray">80 enrolled</span>
+          <button class="btn btn-outline btn-sm">Manage →</button>
+        </div>
+      </div>
+
+      <div class="campaign-item">
+        <div class="campaign-item-info">
+          <div class="campaign-brand-label">Maybelline</div>
+          <div class="campaign-name">Fall Launch — Limited Drop</div>
+          <div class="campaign-tags">
+            <span class="badge badge-gray">💋 Cosmetics</span>
+            <span class="badge badge-gray">Seasonal</span>
+            <span class="badge badge-gray">Hybrid</span>
+            <span class="badge badge-yellow">Upcoming</span>
+          </div>
+        </div>
+        <div class="campaign-stats">
+          <div class="campaign-stat"><div class="campaign-stat-val">0</div><div class="campaign-stat-label">Creators</div></div>
+          <div class="campaign-stat"><div class="campaign-stat-val">$300+8%</div><div class="campaign-stat-label">Pay</div></div>
+          <div class="campaign-stat"><div class="campaign-stat-val">2</div><div class="campaign-stat-label">Videos</div></div>
+        </div>
+        <div class="campaign-actions">
+          <span class="badge badge-red">Opt-ins open</span>
+          <button class="btn btn-outline btn-sm">Manage →</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- OPT-IN REVIEW -->
+    <div id="page-optins" class="view">
+      <div class="page-header">
+        <div class="page-title-block">
+          <div class="page-title">Opt-In Review</div>
+          <div class="page-sub">Review creator applications with live TikTok performance data</div>
+        </div>
+        <div class="flex gap-10 items-center">
+          <span class="badge badge-yellow">8 Pending</span>
+          <span class="badge badge-green">32 Approved</span>
+          <span class="badge badge-red">5 Rejected</span>
+        </div>
+      </div>
+      <div class="filter-row">
+        <div class="search-box"><span style="color:var(--muted-light)">🔍</span><input placeholder="Search creators..." /></div>
+        <select class="filter-select"><option>Laneige Summer Glow Q3</option><option>Nike Hero Drop</option></select>
+        <select class="filter-select"><option>All Status</option><option>Pending</option><option>Approved</option><option>Rejected</option></select>
+      </div>
+      <div class="table-wrap">
+        <table class="table">
+          <thead>
+            <tr>
+              <th class="cb"><input type="checkbox" /></th>
+              <th>Creator</th>
+              <th>Followers</th>
+              <th>GMV (30d)</th>
+              <th>AVV</th>
+              <th>Niche</th>
+              <th>Tier</th>
+              <th>Status</th>
+              <th>Action</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td class="cb"><input type="checkbox" /></td>
+              <td><div class="creator-cell"><div class="avatar" style="background:linear-gradient(135deg,#f59e0b,#ef4444)">G</div><div><div class="creator-name">GlowWithMe</div><div class="creator-handle">@glowwithme.tt</div></div></div></td>
+              <td>248K</td>
+              <td style="color:var(--green);font-weight:600">$12,400</td>
+              <td>$38</td>
+              <td><span class="badge badge-blue">Beauty</span></td>
+              <td><span class="badge badge-gray">L3</span></td>
+              <td><span class="badge badge-yellow">Pending</span></td>
+              <td><div class="flex gap-8"><button class="btn btn-sm btn-green">✓ Approve</button><button class="btn btn-sm btn-outline">Reject</button></div></td>
+            </tr>
+            <tr>
+              <td class="cb"><input type="checkbox" /></td>
+              <td><div class="creator-cell"><div class="avatar" style="background:linear-gradient(135deg,#a78bfa,#60a5fa)">J</div><div><div class="creator-name">StyleWithJess</div><div class="creator-handle">@stylewithjess</div></div></div></td>
+              <td>512K</td>
+              <td style="color:var(--green);font-weight:600">$28,300</td>
+              <td>$55</td>
+              <td><span class="badge badge-blue">Fashion</span></td>
+              <td><span class="badge badge-yellow">L4</span></td>
+              <td><span class="badge badge-yellow">Pending</span></td>
+              <td><div class="flex gap-8"><button class="btn btn-sm btn-green">✓ Approve</button><button class="btn btn-sm btn-outline">Reject</button></div></td>
+            </tr>
+            <tr>
+              <td class="cb"><input type="checkbox" /></td>
+              <td><div class="creator-cell"><div class="avatar" style="background:linear-gradient(135deg,#34d399,#059669)">M</div><div><div class="creator-name">MakeupMaven</div><div class="creator-handle">@makeupmaven99</div></div></div></td>
+              <td>89K</td>
+              <td style="color:var(--yellow);font-weight:600">$3,100</td>
+              <td>$21</td>
+              <td><span class="badge badge-blue">Beauty</span></td>
+              <td><span class="badge badge-gray">L2</span></td>
+              <td><span class="badge badge-yellow">Pending</span></td>
+              <td><div class="flex gap-8"><button class="btn btn-sm btn-green">✓ Approve</button><button class="btn btn-sm btn-outline">Reject</button></div></td>
+            </tr>
+            <tr>
+              <td class="cb"><input type="checkbox" /></td>
+              <td><div class="creator-cell"><div class="avatar" style="background:linear-gradient(135deg,#2563eb,#7c3aed)">K</div><div><div class="creator-name">KrystalFace</div><div class="creator-handle">@krystalface</div></div></div></td>
+              <td>1.2M</td>
+              <td style="color:var(--green);font-weight:600">$87,200</td>
+              <td>$72</td>
+              <td><span class="badge badge-blue">Skincare</span></td>
+              <td><span class="badge badge-red">L5+</span></td>
+              <td><span class="badge badge-green">Approved</span></td>
+              <td><span class="text-muted">Approved 3 days ago</span></td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+
+    <!-- DELIVERABLES -->
+    <div id="page-tracking" class="view">
+      <div class="page-header">
+        <div class="page-title-block">
+          <div class="page-title">Deliverable Tracking</div>
+          <div class="page-sub">Full lifecycle visibility for every creator in a campaign</div>
+        </div>
+        <div class="flex gap-10 items-center">
+          <select class="filter-select"><option>Laneige Summer Glow Q3</option><option>Nike Hero Drop</option></select>
+          <button class="btn btn-outline btn-sm">Export CSV</button>
+        </div>
+      </div>
+      <div class="table-wrap">
+        <table class="table">
+          <thead>
+            <tr>
+              <th class="cb"><input type="checkbox" /></th>
+              <th>Creator</th>
+              <th>Sample Status</th>
+              <th>Tracking #</th>
+              <th>Draft</th>
+              <th>Videos</th>
+              <th>Progress</th>
+              <th>Campaign Status</th>
+              <th>Payment</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td class="cb"><input type="checkbox" /></td>
+              <td><div class="creator-cell"><div class="avatar" style="background:linear-gradient(135deg,#2563eb,#7c3aed)">K</div><div class="creator-name">KrystalFace</div></div></td>
+              <td><span class="badge badge-green">Delivered</span></td>
+              <td style="font-size:12px;color:var(--muted)">1Z9988…</td>
+              <td><span class="badge badge-green">Approved</span></td>
+              <td style="font-weight:600">3 / 3</td>
+              <td style="width:100px"><div class="progress-bar"><div class="progress-fill" style="width:100%"></div></div></td>
+              <td><span class="badge badge-green">Complete ✓</span></td>
+              <td><span class="badge badge-green">Paid</span></td>
+            </tr>
+            <tr>
+              <td class="cb"><input type="checkbox" /></td>
+              <td><div class="creator-cell"><div class="avatar" style="background:linear-gradient(135deg,#a78bfa,#60a5fa)">J</div><div class="creator-name">StyleWithJess</div></div></td>
+              <td><span class="badge badge-green">Delivered</span></td>
+              <td style="font-size:12px;color:var(--muted)">1Z4412…</td>
+              <td><span class="badge badge-yellow">Pending Review</span></td>
+              <td style="font-weight:600">1 / 3</td>
+              <td style="width:100px"><div class="progress-bar"><div class="progress-fill" style="width:33%"></div></div></td>
+              <td><span class="badge badge-yellow">In Progress</span></td>
+              <td><span class="badge badge-gray">Pending</span></td>
+            </tr>
+            <tr>
+              <td class="cb"><input type="checkbox" /></td>
+              <td><div class="creator-cell"><div class="avatar" style="background:linear-gradient(135deg,#f59e0b,#ef4444)">G</div><div class="creator-name">GlowWithMe</div></div></td>
+              <td><span class="badge badge-blue">Shipped</span></td>
+              <td style="font-size:12px;color:var(--muted)">1Z7823…</td>
+              <td><span class="badge badge-gray">Not Required</span></td>
+              <td style="font-weight:600">0 / 3</td>
+              <td style="width:100px"><div class="progress-bar"><div class="progress-fill" style="width:0%"></div></div></td>
+              <td><span class="badge badge-gray">Waiting</span></td>
+              <td><span class="badge badge-gray">—</span></td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+
+    <!-- DRAFT REVIEW -->
+    <div id="page-drafts" class="view">
+      <div class="page-header">
+        <div class="page-title-block">
+          <div class="page-title">Draft Review</div>
+          <div class="page-sub">Review and approve creator drafts before they go live</div>
+        </div>
+        <div class="flex gap-8"><span class="badge badge-yellow">3 awaiting review</span></div>
+      </div>
+      <div class="grid-2">
+        <div class="card" style="margin-bottom:0; border-color:#fde68a">
+          <div class="flex justify-between items-center" style="margin-bottom:14px">
+            <div>
+              <div style="font-size:11px;color:var(--muted);font-weight:700;text-transform:uppercase">Nike · Summer Drop</div>
+              <div style="font-size:15px;font-weight:800;margin-top:2px">StyleWithJess — Draft #1</div>
+            </div>
+            <span class="badge badge-yellow">Awaiting Review</span>
+          </div>
+          <div style="background:var(--bg);border-radius:8px;padding:12px;margin-bottom:14px;border:1px solid var(--border)">
+            <div class="text-muted" style="margin-bottom:6px">📎 Submitted draft link</div>
+            <a class="text-link" style="font-size:13px">🔗 tiktok.com/draft/abc123 →</a>
+            <div class="text-muted" style="margin-top:5px">Submitted 2 hours ago</div>
+          </div>
+          <div class="form-group">
+            <label class="form-label">Reviewer Notes</label>
+            <textarea class="form-input" placeholder="Add feedback or approval notes..."></textarea>
+          </div>
+          <div class="flex gap-8">
+            <button class="btn btn-green" style="flex:1">✓ Approve Draft</button>
+            <button class="btn btn-outline" style="flex:1">↩ Request Changes</button>
+          </div>
+        </div>
+        <div class="card" style="margin-bottom:0">
+          <div class="flex justify-between items-center" style="margin-bottom:14px">
+            <div>
+              <div style="font-size:11px;color:var(--muted);font-weight:700;text-transform:uppercase">Laneige · Summer Glow</div>
+              <div style="font-size:15px;font-weight:800;margin-top:2px">GlowWithMe — Draft #1</div>
+            </div>
+            <span class="badge badge-green">Approved ✓</span>
+          </div>
+          <div style="background:var(--green-bg);border-radius:8px;padding:12px;margin-bottom:14px;border:1px solid var(--green-border)">
+            <div class="text-muted" style="margin-bottom:6px">📎 Submitted draft link</div>
+            <a class="text-link" style="font-size:13px">🔗 tiktok.com/draft/def456 →</a>
+            <div style="font-size:11px;color:var(--green);margin-top:5px;font-weight:600">✓ Approved Jun 18, 2:30 PM</div>
+          </div>
+          <div style="background:var(--bg);border-radius:8px;padding:12px;font-size:13px;color:var(--muted);border:1px solid var(--border)">
+            "Great energy! Love the hook. Product placement looks natural. Good to go!"
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- CREATORS -->
+    <div id="page-creators" class="view">
+      <div class="page-header">
+        <div class="page-title-block">
+          <div class="page-title">Creator Database</div>
+          <div class="page-sub">All creators with live-synced TikTok performance metrics</div>
+        </div>
+      </div>
+      <div class="filter-row">
+        <div class="search-box"><span style="color:var(--muted-light)">🔍</span><input placeholder="Search by name, handle, niche..." style="width:220px" /></div>
+        <select class="filter-select"><option>All Tiers</option><option>L2</option><option>L3</option><option>L4</option><option>L5+</option></select>
+        <select class="filter-select"><option>All Niches</option><option>Beauty</option><option>Skincare</option><option>Fashion</option><option>Lifestyle</option></select>
+      </div>
+      <div class="table-wrap">
+        <table class="table">
+          <thead>
+            <tr>
+              <th class="cb"><input type="checkbox" /></th>
+              <th>Creator</th>
+              <th>Tier</th>
+              <th>Followers</th>
+              <th>30d GMV</th>
+              <th>AVV</th>
+              <th>Niche</th>
+              <th>Campaigns</th>
+              <th>Status</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td class="cb"><input type="checkbox" /></td>
+              <td><div class="creator-cell"><div class="avatar" style="background:linear-gradient(135deg,#2563eb,#7c3aed)">K</div><div><div class="creator-name">KrystalFace</div><div class="creator-handle">@krystalface</div></div></div></td>
+              <td><span class="badge badge-red">L5+</span></td>
+              <td>1.2M</td>
+              <td style="color:var(--green);font-weight:600">$87,200</td>
+              <td>$72</td>
+              <td>Skincare</td>
+              <td>4</td>
+              <td><span class="badge badge-green">Retainer</span></td>
+            </tr>
+            <tr>
+              <td class="cb"><input type="checkbox" /></td>
+              <td><div class="creator-cell"><div class="avatar" style="background:linear-gradient(135deg,#a78bfa,#60a5fa)">J</div><div><div class="creator-name">StyleWithJess</div><div class="creator-handle">@stylewithjess</div></div></div></td>
+              <td><span class="badge badge-yellow">L4</span></td>
+              <td>512K</td>
+              <td style="color:var(--green);font-weight:600">$28,300</td>
+              <td>$55</td>
+              <td>Fashion</td>
+              <td>2</td>
+              <td><span class="badge badge-blue">Active</span></td>
+            </tr>
+            <tr>
+              <td class="cb"><input type="checkbox" /></td>
+              <td><div class="creator-cell"><div class="avatar" style="background:linear-gradient(135deg,#f59e0b,#ef4444)">G</div><div><div class="creator-name">GlowWithMe</div><div class="creator-handle">@glowwithme.tt</div></div></div></td>
+              <td><span class="badge badge-blue">L3</span></td>
+              <td>248K</td>
+              <td style="color:var(--green);font-weight:600">$12,400</td>
+              <td>$38</td>
+              <td>Beauty</td>
+              <td>1</td>
+              <td><span class="badge badge-blue">Active</span></td>
+            </tr>
+            <tr>
+              <td class="cb"><input type="checkbox" /></td>
+              <td><div class="creator-cell"><div class="avatar" style="background:linear-gradient(135deg,#34d399,#059669)">M</div><div><div class="creator-name">MakeupMaven</div><div class="creator-handle">@makeupmaven99</div></div></div></td>
+              <td><span class="badge badge-gray">L2</span></td>
+              <td>89K</td>
+              <td style="color:var(--yellow);font-weight:600">$3,100</td>
+              <td>$21</td>
+              <td>Beauty</td>
+              <td>0</td>
+              <td><span class="badge badge-gray">New</span></td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+
+    <!-- PAYMENTS -->
+    <div id="page-payments" class="view">
+      <div class="page-header">
+        <div class="page-title-block">
+          <div class="page-title">Payment Management</div>
+          <div class="page-sub">Track and process creator payouts with full audit trail</div>
+        </div>
+      </div>
+      <div class="stats-grid" style="grid-template-columns:repeat(3,1fr)">
+        <div class="stat-card"><div class="stat-label">Pending Payments</div><div class="stat-value" style="color:var(--yellow)">$48K</div><div class="stat-delta delta-neutral">5 creators awaiting</div></div>
+        <div class="stat-card"><div class="stat-label">Paid This Month</div><div class="stat-value">$124K</div><div class="stat-delta delta-up">↑ 18 processed</div></div>
+        <div class="stat-card"><div class="stat-label">Avg Payment</div><div class="stat-value">$820</div><div class="stat-delta delta-neutral">Per creator</div></div>
+      </div>
+      <div class="table-wrap">
+        <table class="table">
+          <thead>
+            <tr>
+              <th class="cb"><input type="checkbox" /></th>
+              <th>Creator</th>
+              <th>Campaign</th>
+              <th>Deliverables</th>
+              <th>Amount</th>
+              <th>Net Terms</th>
+              <th>Due Date</th>
+              <th>Status</th>
+              <th>Action</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td class="cb"><input type="checkbox" /></td>
+              <td><div class="creator-cell"><div class="avatar" style="background:linear-gradient(135deg,#2563eb,#7c3aed)">K</div><div class="creator-name">KrystalFace</div></div></td>
+              <td>Laneige Q3</td>
+              <td>3/3 ✓</td>
+              <td style="font-weight:700">$1,500</td>
+              <td>Net 30</td>
+              <td>Jul 18</td>
+              <td><span class="badge badge-yellow">Pending</span></td>
+              <td><button class="btn btn-primary btn-sm">Mark Paid</button></td>
+            </tr>
+            <tr>
+              <td class="cb"><input type="checkbox" /></td>
+              <td><div class="creator-cell"><div class="avatar" style="background:linear-gradient(135deg,#a78bfa,#60a5fa)">J</div><div class="creator-name">StyleWithJess</div></div></td>
+              <td>Nike Hero</td>
+              <td>1/1 ✓</td>
+              <td style="font-weight:700">$1,200</td>
+              <td>Net 15</td>
+              <td>Jul 10</td>
+              <td><span class="badge badge-yellow">Pending</span></td>
+              <td><button class="btn btn-primary btn-sm">Mark Paid</button></td>
+            </tr>
+            <tr>
+              <td class="cb"><input type="checkbox" /></td>
+              <td><div class="creator-cell"><div class="avatar" style="background:linear-gradient(135deg,#f59e0b,#ef4444)">G</div><div class="creator-name">GlowWithMe</div></div></td>
+              <td>Laneige Q3</td>
+              <td>0/3</td>
+              <td style="color:var(--muted)">$1,500</td>
+              <td>Net 30</td>
+              <td>—</td>
+              <td><span class="badge badge-gray">Incomplete</span></td>
+              <td><span class="text-muted">Awaiting delivery</span></td>
+            </tr>
+            <tr style="opacity:.6">
+              <td class="cb"><input type="checkbox" /></td>
+              <td><div class="creator-cell"><div class="avatar" style="background:linear-gradient(135deg,#34d399,#059669)">M</div><div class="creator-name">MakeupMaven</div></div></td>
+              <td>CeraVe Mass</td>
+              <td>2/2 ✓</td>
+              <td style="font-weight:700">$240</td>
+              <td>Net 15</td>
+              <td>Jun 30</td>
+              <td><span class="badge badge-green">Paid ✓</span></td>
+              <td><span class="text-muted" style="font-size:11px">Receipt uploaded</span></td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+
+    <!-- EMAIL SEQUENCES -->
+    <div id="page-emails" class="view">
+      <div class="page-header">
+        <div class="page-title-block">
+          <div class="page-title">Email Sequences</div>
+          <div class="page-sub">Automated notifications triggered at each campaign lifecycle step</div>
+        </div>
+        <div class="flex gap-10 items-center">
+          <span style="font-size:12px;color:var(--muted)">Sequence Usage</span>
+          <span class="badge badge-blue">901 / 50,000</span>
+          <button class="btn btn-primary btn-sm">+ New Sequence</button>
+        </div>
+      </div>
+
+      <div class="tab-row">
+        <div class="tab-item">Chat</div>
+        <div class="tab-item">Emails</div>
+        <div class="tab-item active">Sequences</div>
+      </div>
+
+      <div class="table-wrap" style="margin-bottom:20px">
+        <table class="table">
+          <thead>
+            <tr>
+              <th class="cb"><input type="checkbox" /></th>
+              <th>Sequence Name</th>
+              <th>Steps</th>
+              <th>Total Recipients</th>
+              <th>Active Recipients</th>
+              <th>Initial Open Rate</th>
+              <th>Total Open Rate</th>
+              <th>Total Replies</th>
+              <th>Applicants</th>
+              <th>Email</th>
+              <th></th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td class="cb"><input type="checkbox" /></td>
+              <td><a class="text-link">Opt-In Confirmation</a></td>
+              <td>1</td>
+              <td>0</td>
+              <td>0</td>
+              <td>0%</td>
+              <td>0%</td>
+              <td>0</td>
+              <td>0</td>
+              <td style="color:var(--muted);font-size:12px">system</td>
+              <td><button class="btn-launch">LAUNCH</button></td>
+            </tr>
+            <tr>
+              <td class="cb"><input type="checkbox" /></td>
+              <td><a class="text-link">Laneige Summer Glow Q3</a></td>
+              <td>5</td>
+              <td>901</td>
+              <td>899</td>
+              <td>31%</td>
+              <td>31%</td>
+              <td>0</td>
+              <td>0</td>
+              <td style="color:var(--muted);font-size:12px">system</td>
+              <td><button class="btn-pause">⏸ PAUSE</button></td>
+            </tr>
+            <tr>
+              <td class="cb"><input type="checkbox" /></td>
+              <td><a class="text-link">Nike Hero Drop</a></td>
+              <td>3</td>
+              <td>2058</td>
+              <td>0</td>
+              <td>21%</td>
+              <td>21%</td>
+              <td>1</td>
+              <td>0</td>
+              <td style="color:var(--muted);font-size:12px">system</td>
+              <td><button class="btn-pause">⏸ PAUSE</button></td>
+            </tr>
+            <tr>
+              <td class="cb"><input type="checkbox" /></td>
+              <td><a class="text-link">CeraVe Hydration Mass</a></td>
+              <td>1</td>
+              <td>2058</td>
+              <td>0</td>
+              <td>33%</td>
+              <td>33%</td>
+              <td>2</td>
+              <td>0</td>
+              <td style="color:var(--muted);font-size:12px">system</td>
+              <td><button class="btn-pause">⏸ PAUSE</button></td>
+            </tr>
+            <tr>
+              <td class="cb"><input type="checkbox" /></td>
+              <td><a class="text-link">Draft Submission Reminder</a></td>
+              <td>1</td>
+              <td>61720</td>
+              <td>3029</td>
+              <td>47%</td>
+              <td>47%</td>
+              <td>11</td>
+              <td>0</td>
+              <td style="color:var(--muted);font-size:12px">system</td>
+              <td><button class="btn-pause">⏸ PAUSE</button></td>
+            </tr>
+            <tr>
+              <td class="cb"><input type="checkbox" /></td>
+              <td><a class="text-link">Payment Processed</a></td>
+              <td>1</td>
+              <td>2059</td>
+              <td>0</td>
+              <td>33%</td>
+              <td>33%</td>
+              <td>2</td>
+              <td>0</td>
+              <td style="color:var(--muted);font-size:12px">system</td>
+              <td><button class="btn-pause">⏸ PAUSE</button></td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+
+      <!-- Email Preview -->
+      <div class="grid-2">
+        <div class="card" style="margin-bottom:0">
+          <div class="card-title">Automation Trigger Steps</div>
+          <div class="step-tracker">
+            <div class="step-item"><div class="step-line-col"><div class="step-dot done">✓</div><div class="step-connector"></div></div><div class="step-content"><div class="step-name">Opt-In Confirmation</div><div class="step-desc">Sent immediately on application submit</div></div></div>
+            <div class="step-item"><div class="step-line-col"><div class="step-dot done">✓</div><div class="step-connector"></div></div><div class="step-content"><div class="step-name">Approved / Rejected</div><div class="step-desc">Triggered on operator decision</div></div></div>
+            <div class="step-item"><div class="step-line-col"><div class="step-dot current">→</div><div class="step-connector"></div></div><div class="step-content"><div class="step-name">Sample Shipped</div><div class="step-desc">Includes tracking number + ETA</div></div></div>
+            <div class="step-item"><div class="step-line-col"><div class="step-dot todo">4</div><div class="step-connector"></div></div><div class="step-content"><div class="step-name">Draft Reminder</div><div class="step-desc">Sent 3 days before deadline</div></div></div>
+            <div class="step-item"><div class="step-line-col"><div class="step-dot todo">5</div><div class="step-connector"></div></div><div class="step-content"><div class="step-name">Draft Approved / Changes</div><div class="step-desc">Triggered by draft review action</div></div></div>
+            <div class="step-item"><div class="step-line-col"><div class="step-dot todo">6</div><div class="step-connector"></div></div><div class="step-content"><div class="step-name">Posting Deadline Reminder</div><div class="step-desc">24h before window closes</div></div></div>
+            <div class="step-item"><div class="step-line-col"><div class="step-dot todo">7</div></div><div class="step-content" style="padding-bottom:0"><div class="step-name">Payment Processed</div><div class="step-desc">Confirmation with amount + method</div></div></div>
+          </div>
+        </div>
+        <div class="card" style="margin-bottom:0">
+          <div class="card-title">Email Preview — Sample Shipped</div>
+          <div class="email-preview">
+            <div class="email-header" style="border-bottom:1px solid var(--border);padding-bottom:10px;margin-bottom:12px">
+              <div class="email-header-row"><span class="email-field-label">From:</span> hello@tapstudio.co</div>
+              <div class="email-header-row"><span class="email-field-label">To:</span> glowwithme@gmail.com</div>
+              <div class="email-header-row"><span class="email-field-label">Subj:</span> 📦 Your Laneige sample is on its way!</div>
+            </div>
+            <div class="email-body">
+              <p>Hey <strong>GlowWithMe</strong> 👋</p><br>
+              <p>Your sample for <strong>Laneige Summer Glow Q3</strong> has been shipped.</p><br>
+              <p>📦 <strong>Tracking:</strong> 1Z7823AA0123456789 (UPS)<br>📅 <strong>Est. Delivery:</strong> Jun 22–24</p><br>
+              <p>Next steps after receiving:<br>1. Submit your draft by <strong>Jun 28</strong><br>2. Post your videos: <strong>Jul 1–31</strong></p><br>
+              <p>— TAP Studio Team</p>
+            </div>
+          </div>
+          <div class="flex gap-8 mt-16">
+            <button class="btn btn-outline btn-sm">✏️ Edit Template</button>
+            <button class="btn btn-sm" style="background:var(--blue-bg);color:var(--primary);border:1px solid var(--blue-border)">Send Test</button>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ANALYTICS -->
+    <div id="page-analytics" class="view">
+      <div class="page-header">
+        <div class="page-title-block">
+          <div class="page-title">Reporting</div>
+          <div class="page-sub">Performance analytics across all brands and campaign types</div>
+        </div>
+        <select class="filter-select"><option>Last 30 days</option><option>Last 90 days</option><option>YTD</option></select>
+      </div>
+      <div class="stats-grid">
+        <div class="stat-card"><div class="stat-label">Total GMV (YTD)</div><div class="stat-value">$8.4M</div><div class="stat-delta delta-up">↑ 34% vs last year</div></div>
+        <div class="stat-card"><div class="stat-label">Avg Creator GMV</div><div class="stat-value">$4.2K</div><div class="stat-delta delta-up">↑ 12% MTD</div></div>
+        <div class="stat-card"><div class="stat-label">Campaign ROI</div><div class="stat-value">6.8x</div><div class="stat-delta delta-neutral">Avg across brands</div></div>
+        <div class="stat-card"><div class="stat-label">Creator Retention</div><div class="stat-value">74%</div><div class="stat-delta delta-up">↑ 8pts vs Q1</div></div>
+      </div>
+      <div class="grid-2">
+        <div class="card">
+          <div class="card-title">GMV by Brand</div>
+          <div style="display:flex;flex-direction:column;gap:14px">
+            <div><div class="flex justify-between" style="font-size:13px;margin-bottom:5px"><span>Laneige</span><strong style="color:var(--green)">$2.1M</strong></div><div class="progress-bar"><div class="progress-fill" style="width:100%"></div></div></div>
+            <div><div class="flex justify-between" style="font-size:13px;margin-bottom:5px"><span>Nike</span><strong style="color:var(--green)">$1.4M</strong></div><div class="progress-bar"><div class="progress-fill" style="width:67%"></div></div></div>
+            <div><div class="flex justify-between" style="font-size:13px;margin-bottom:5px"><span>CeraVe</span><strong style="color:var(--green)">$980K</strong></div><div class="progress-bar"><div class="progress-fill" style="width:47%"></div></div></div>
+            <div><div class="flex justify-between" style="font-size:13px;margin-bottom:5px"><span>Maybelline</span><strong style="color:var(--green)">$720K</strong></div><div class="progress-bar"><div class="progress-fill" style="width:34%"></div></div></div>
+            <div><div class="flex justify-between" style="font-size:13px;margin-bottom:5px"><span>Fenty Beauty</span><strong style="color:var(--green)">$540K</strong></div><div class="progress-bar"><div class="progress-fill" style="width:26%"></div></div></div>
+          </div>
+        </div>
+        <div class="card">
+          <div class="card-title">Campaign Type ROI</div>
+          <div style="display:flex;flex-direction:column;gap:10px">
+            <div class="flex justify-between items-center" style="background:var(--bg);border-radius:8px;padding:14px;border:1px solid var(--border)"><div><div style="font-size:13px;font-weight:700">Hero Campaign</div><div class="text-muted">High budget · 1–2 videos</div></div><div style="text-align:right"><div style="font-size:22px;font-weight:800;color:var(--red)">9.2x</div><div class="text-muted">Avg ROI</div></div></div>
+            <div class="flex justify-between items-center" style="background:var(--bg);border-radius:8px;padding:14px;border:1px solid var(--border)"><div><div style="font-size:13px;font-weight:700">Retainer</div><div class="text-muted">Monthly commitment</div></div><div style="text-align:right"><div style="font-size:22px;font-weight:800;color:var(--green)">7.8x</div><div class="text-muted">Avg ROI</div></div></div>
+            <div class="flex justify-between items-center" style="background:var(--bg);border-radius:8px;padding:14px;border:1px solid var(--border)"><div><div style="font-size:13px;font-weight:700">Mass / Testing</div><div class="text-muted">Volume-based</div></div><div style="text-align:right"><div style="font-size:22px;font-weight:800;color:var(--primary)">4.1x</div><div class="text-muted">Avg ROI</div></div></div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- SETTINGS PLACEHOLDER -->
+    <div id="page-settings" class="view">
+      <div class="page-header"><div class="page-title-block"><div class="page-title">Settings</div><div class="page-sub">Platform and account configuration</div></div></div>
+      <div class="card" style="max-width:480px">
+        <div class="card-title">General</div>
+        <div class="form-group"><label class="form-label">Agency Name</label><input class="form-input" value="TAP Studio" /></div>
+        <div class="form-group"><label class="form-label">Default Payment Terms</label><select class="form-input"><option>Net 30</option><option>Net 15</option><option>Net 7</option></select></div>
+        <div class="form-group"><label class="form-label">Notification Email</label><input class="form-input" value="ops@tapstudio.co" /></div>
+        <button class="btn btn-primary btn-sm">Save Settings</button>
+      </div>
+    </div>
+
+  </main>
+</div>
+
+<!-- ======================== CREATOR APP ======================== -->
+<div id="creator-app" class="app" style="display:none">
+  <aside class="sidebar">
+    <div class="sidebar-section">
+      <div class="sidebar-item active" onclick="showCreatorPage('c-discover', this)"><span class="sidebar-icon">🔍</span> Discover</div>
+      <div class="sidebar-item" onclick="showCreatorPage('c-mycampaigns', this)"><span class="sidebar-icon">📋</span> My Campaigns<span class="sidebar-badge">2</span></div>
+      <div class="sidebar-item" onclick="showCreatorPage('c-deliverables', this)"><span class="sidebar-icon">📤</span> Deliverables</div>
+    </div>
+    <hr class="sidebar-divider">
+    <div class="sidebar-section">
+      <div class="sidebar-item" onclick="showCreatorPage('c-earnings', this)"><span class="sidebar-icon">💰</span> Earnings</div>
+    </div>
+    <hr class="sidebar-divider">
+    <div class="sidebar-section">
+      <div class="sidebar-item" onclick="showCreatorPage('c-profile', this)"><span class="sidebar-icon">👤</span> My Profile</div>
+    </div>
+  </aside>
+  <main class="main">
+
+    <!-- DISCOVER -->
+    <div id="page-c-discover" class="view active">
+      <div class="portal-hero">
+        <div class="flex justify-between items-center">
+          <div>
+            <div style="font-size:12px;font-weight:700;color:var(--primary);margin-bottom:4px">WELCOME BACK</div>
+            <div style="font-size:22px;font-weight:800">Hi, GlowWithMe ✨</div>
+            <div style="font-size:13px;color:var(--muted);margin-top:4px">You qualify for <strong style="color:var(--primary)">3</strong> new campaigns this week</div>
+          </div>
+          <div style="text-align:right;background:white;border-radius:10px;padding:14px 18px;border:1px solid var(--border)">
+            <div style="font-size:11px;color:var(--green);font-weight:700;margin-bottom:6px">🟢 TikTok Connected</div>
+            <div style="font-size:13px;font-weight:600">248K followers</div>
+            <div style="font-size:13px;color:var(--muted)">$12,400 GMV · L3 · Beauty</div>
+          </div>
+        </div>
+      </div>
+
+      <div class="page-header" style="margin-bottom:14px">
+        <div class="section-title">Available Campaigns</div>
+        <div class="filter-row" style="margin-bottom:0">
+          <div class="search-box"><span style="color:var(--muted-light)">🔍</span><input placeholder="Search campaigns..." /></div>
+          <select class="filter-select"><option>All Types</option><option>Retainer</option><option>Hero</option><option>Mass</option></select>
+        </div>
+      </div>
+
+      <div class="campaign-item">
+        <div class="campaign-item-info">
+          <div class="campaign-brand-label">Laneige</div>
+          <div class="campaign-name">Summer Glow Retainer Q3</div>
+          <div class="campaign-tags"><span class="badge badge-gray">💄 Beauty</span><span class="badge badge-gray">Retainer</span><span class="badge badge-green">✓ You Qualify</span></div>
+        </div>
+        <div class="campaign-stats">
+          <div class="campaign-stat"><div class="campaign-stat-val">$500+5%</div><div class="campaign-stat-label">Pay</div></div>
+          <div class="campaign-stat"><div class="campaign-stat-val">3</div><div class="campaign-stat-label">Videos</div></div>
+          <div class="campaign-stat"><div class="campaign-stat-val">Jul 1–31</div><div class="campaign-stat-label">Window</div></div>
+        </div>
+        <div class="campaign-actions"><button class="btn btn-primary" onclick="openModal('optin-modal')">Opt In →</button></div>
+      </div>
+
+      <div class="campaign-item">
+        <div class="campaign-item-info">
+          <div class="campaign-brand-label">CeraVe</div>
+          <div class="campaign-name">Hydration Heroes — Mass Testing</div>
+          <div class="campaign-tags"><span class="badge badge-gray">🧴 Skincare</span><span class="badge badge-gray">Mass</span><span class="badge badge-green">✓ You Qualify</span></div>
+        </div>
+        <div class="campaign-stats">
+          <div class="campaign-stat"><div class="campaign-stat-val">12%</div><div class="campaign-stat-label">Commission</div></div>
+          <div class="campaign-stat"><div class="campaign-stat-val">2</div><div class="campaign-stat-label">Videos</div></div>
+          <div class="campaign-stat"><div class="campaign-stat-val">Ongoing</div><div class="campaign-stat-label">Window</div></div>
+        </div>
+        <div class="campaign-actions"><button class="btn btn-primary">Opt In →</button></div>
+      </div>
+
+      <div class="campaign-item" style="opacity:.45;pointer-events:none">
+        <div class="campaign-item-info">
+          <div class="campaign-brand-label">Nike</div>
+          <div class="campaign-name">Summer Drop Hero Campaign</div>
+          <div class="campaign-tags"><span class="badge badge-gray">👟 Lifestyle</span><span class="badge badge-gray">Hero</span><span class="badge badge-red">Requires L5+ · 1M+ followers</span></div>
+        </div>
+        <div class="campaign-stats">
+          <div class="campaign-stat"><div class="campaign-stat-val">$1,200</div><div class="campaign-stat-label">Flat Fee</div></div>
+          <div class="campaign-stat"><div class="campaign-stat-val">1</div><div class="campaign-stat-label">Videos</div></div>
+        </div>
+        <div class="campaign-actions"><button class="btn btn-outline" disabled>Not Eligible</button></div>
+      </div>
+    </div>
+
+    <!-- MY CAMPAIGNS -->
+    <div id="page-c-mycampaigns" class="view">
+      <div class="page-header"><div class="page-title-block"><div class="page-title">My Campaigns</div><div class="page-sub">Track your applications and campaign progress</div></div></div>
+      <div class="card">
+        <div class="flex justify-between items-center" style="margin-bottom:16px">
+          <div><div style="font-size:11px;color:var(--muted);font-weight:700;text-transform:uppercase">Laneige</div><div style="font-size:16px;font-weight:800;margin-top:2px">Summer Glow Retainer Q3</div></div>
+          <span class="badge badge-green">Approved</span>
+        </div>
+        <div class="step-tracker">
+          <div class="step-item"><div class="step-line-col"><div class="step-dot done">✓</div><div class="step-connector"></div></div><div class="step-content"><div class="step-name">Application Submitted & Approved</div><div class="step-desc">Opted in Jun 10 · Approved Jun 12</div></div></div>
+          <div class="step-item"><div class="step-line-col"><div class="step-dot current">→</div><div class="step-connector"></div></div><div class="step-content"><div class="step-name">Sample Shipped</div><div class="step-desc">📦 UPS #1Z7823 · Est. delivery Jun 22–24</div></div></div>
+          <div class="step-item"><div class="step-line-col"><div class="step-dot todo">3</div><div class="step-connector"></div></div><div class="step-content"><div class="step-name">Submit Draft</div><div class="step-desc">Deadline: June 28 &nbsp;<button class="btn btn-sm btn-outline" onclick="showCreatorPage('c-deliverables', document.querySelector('[onclick*=c-deliverables]'))">Submit Draft →</button></div></div></div>
+          <div class="step-item"><div class="step-line-col"><div class="step-dot todo">4</div><div class="step-connector"></div></div><div class="step-content"><div class="step-name">Post Videos (3 required)</div><div class="step-desc">Posting window: Jul 1–31</div></div></div>
+          <div class="step-item"><div class="step-line-col"><div class="step-dot todo">5</div></div><div class="step-content" style="padding-bottom:0"><div class="step-name">Get Paid 💸</div><div class="step-desc">$500 flat + 5% commission · Net 30 after completion</div></div></div>
+        </div>
+      </div>
+      <div class="card" style="border-color:var(--yellow-border)">
+        <div class="flex justify-between items-center" style="margin-bottom:8px">
+          <div><div style="font-size:11px;color:var(--muted);font-weight:700;text-transform:uppercase">CeraVe</div><div style="font-size:16px;font-weight:800;margin-top:2px">Hydration Heroes Mass</div></div>
+          <span class="badge badge-yellow">Pending Review</span>
+        </div>
+        <div class="text-muted">Your application is being reviewed. You'll receive an email notification once a decision is made.</div>
+      </div>
+    </div>
+
+    <!-- DELIVERABLES -->
+    <div id="page-c-deliverables" class="view">
+      <div class="page-header"><div class="page-title-block"><div class="page-title">Deliverables</div><div class="page-sub">Submit drafts and track your video requirements</div></div></div>
+      <div class="card" style="border-color:var(--yellow-border);margin-bottom:18px">
+        <div class="flex justify-between items-center" style="margin-bottom:14px">
+          <div><div style="font-size:11px;color:var(--muted);font-weight:700;text-transform:uppercase">Laneige · Summer Glow Q3</div><div style="font-size:16px;font-weight:800;margin-top:2px">Draft Submission</div></div>
+          <span class="badge badge-red">Due Jun 28</span>
+        </div>
+        <div class="form-group"><label class="form-label">TikTok Draft Link</label><input class="form-input" placeholder="Paste your TikTok draft link here..." /></div>
+        <div class="form-group"><label class="form-label">Notes for reviewer (optional)</label><textarea class="form-input" placeholder="Any context or questions for the brand..."></textarea></div>
+        <button class="btn btn-primary">Submit Draft</button>
+      </div>
+      <div class="table-wrap">
+        <table class="table">
+          <thead><tr><th>Campaign</th><th>Required</th><th>Submitted</th><th>Deadline</th><th>Status</th></tr></thead>
+          <tbody><tr><td>Laneige Summer Glow Q3</td><td>3 videos</td><td>0</td><td style="color:var(--red);font-weight:600">Jun 28</td><td><span class="badge badge-yellow">Not Started</span></td></tr></tbody>
+        </table>
+      </div>
+    </div>
+
+    <!-- EARNINGS -->
+    <div id="page-c-earnings" class="view">
+      <div class="page-header"><div class="page-title-block"><div class="page-title">My Earnings</div><div class="page-sub">Track campaign earnings and payment history</div></div></div>
+      <div class="stats-grid" style="grid-template-columns:repeat(3,1fr)">
+        <div class="stat-card"><div class="stat-label">Lifetime Earnings</div><div class="stat-value">$4,800</div><div class="stat-delta delta-up">Across 3 campaigns</div></div>
+        <div class="stat-card"><div class="stat-label">Pending</div><div class="stat-value" style="color:var(--yellow)">$1,500</div><div class="stat-delta delta-neutral">Laneige Q3 · Net 30</div></div>
+        <div class="stat-card"><div class="stat-label">Commission Earned</div><div class="stat-value">$640</div><div class="stat-delta delta-up">From GMV performance</div></div>
+      </div>
+      <div class="table-wrap">
+        <table class="table">
+          <thead><tr><th>Campaign</th><th>Amount</th><th>Type</th><th>Date</th><th>Status</th></tr></thead>
+          <tbody>
+            <tr><td>CeraVe Hydration</td><td>$240</td><td>Flat Fee</td><td>May 30</td><td><span class="badge badge-green">Paid ✓</span></td></tr>
+            <tr><td>Nike Collab Q1</td><td>$3,200</td><td>Flat + Commission</td><td>Mar 15</td><td><span class="badge badge-green">Paid ✓</span></td></tr>
+            <tr><td>Laneige Summer Q3</td><td>$1,500+</td><td>Flat + Commission</td><td>Pending</td><td><span class="badge badge-yellow">Processing</span></td></tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+
+    <!-- PROFILE -->
+    <div id="page-c-profile" class="view">
+      <div class="page-header"><div class="page-title-block"><div class="page-title">My Profile</div><div class="page-sub">Synced TikTok performance data and account settings</div></div></div>
+      <div class="grid-2">
+        <div class="card">
+          <div class="card-title">Live TikTok Metrics</div>
+          <div style="display:flex;flex-direction:column;gap:0">
+            <div class="flex justify-between items-center" style="padding:12px 0;border-bottom:1px solid var(--border-light)"><span class="text-muted">Followers</span><strong>248,000</strong></div>
+            <div class="flex justify-between items-center" style="padding:12px 0;border-bottom:1px solid var(--border-light)"><span class="text-muted">30-Day GMV</span><strong style="color:var(--green)">$12,400</strong></div>
+            <div class="flex justify-between items-center" style="padding:12px 0;border-bottom:1px solid var(--border-light)"><span class="text-muted">Avg Video Views</span><strong>$38</strong></div>
+            <div class="flex justify-between items-center" style="padding:12px 0;border-bottom:1px solid var(--border-light)"><span class="text-muted">Creator Tier</span><span class="badge badge-blue">L3</span></div>
+            <div class="flex justify-between items-center" style="padding:12px 0"><span class="text-muted">Primary Niche</span><span class="badge badge-blue">Beauty</span></div>
+          </div>
+          <button class="btn btn-outline btn-sm" style="width:100%;margin-top:14px">🔄 Re-sync TikTok Data</button>
+        </div>
+        <div class="card">
+          <div class="card-title">Account Info</div>
+          <div class="form-group"><label class="form-label">Display Name</label><input class="form-input" value="GlowWithMe" /></div>
+          <div class="form-group"><label class="form-label">TikTok Handle</label><input class="form-input" value="@glowwithme.tt" /></div>
+          <div class="form-group"><label class="form-label">Email</label><input class="form-input" value="glowwithme@gmail.com" /></div>
+          <div class="form-group"><label class="form-label">PayPal / Venmo for Payouts</label><input class="form-input" placeholder="Add payment info..." /></div>
+          <button class="btn btn-primary btn-sm">Save Changes</button>
+        </div>
+      </div>
+    </div>
+
+  </main>
+</div>
+
+<!-- CREATE CAMPAIGN MODAL -->
+<div class="modal-overlay" id="create-campaign-modal">
+  <div class="modal">
+    <div class="modal-header">
+      <div><div style="font-size:11px;color:var(--muted);font-weight:600;text-transform:uppercase;margin-bottom:3px">New Campaign</div><div class="modal-title">Create Campaign</div></div>
+      <button class="modal-close" onclick="closeModal('create-campaign-modal')">✕</button>
+    </div>
+    <div class="form-group"><label class="form-label">Brand Name</label><input class="form-input" placeholder="e.g. Laneige" /></div>
+    <div class="form-group"><label class="form-label">Campaign Name</label><input class="form-input" placeholder="e.g. Summer Glow Retainer Q3" /></div>
+    <div class="form-row">
+      <div class="form-group"><label class="form-label">Campaign Type</label><select class="form-input"><option>Retainer</option><option>Hero</option><option>Mass</option><option>Seasonal</option></select></div>
+      <div class="form-group"><label class="form-label">Niche</label><select class="form-input"><option>Beauty</option><option>Skincare</option><option>Fashion</option><option>Lifestyle</option></select></div>
+    </div>
+    <div class="form-row">
+      <div class="form-group"><label class="form-label">Compensation Type</label><select class="form-input"><option>Flat Fee</option><option>Commission Only</option><option>Hybrid</option></select></div>
+      <div class="form-group"><label class="form-label">Videos Required</label><input class="form-input" type="number" placeholder="3" /></div>
+    </div>
+    <div class="form-section-title">Qualification Thresholds</div>
+    <div class="form-row">
+      <div class="form-group"><label class="form-label">Min GMV (30d)</label><input class="form-input" placeholder="$5,000" /></div>
+      <div class="form-group"><label class="form-label">Min Followers</label><input class="form-input" placeholder="50,000" /></div>
+    </div>
+    <div class="form-row">
+      <div class="form-group"><label class="form-label">Posting Window Start</label><input class="form-input" type="date" /></div>
+      <div class="form-group"><label class="form-label">Posting Window End</label><input class="form-input" type="date" /></div>
+    </div>
+    <div class="flex gap-10" style="margin-top:6px">
+      <label style="display:flex;align-items:center;gap:7px;background:var(--bg);padding:10px 12px;border-radius:7px;border:1px solid var(--border);cursor:pointer;flex:1;font-size:13px"><input type="checkbox" /> Draft review required</label>
+      <label style="display:flex;align-items:center;gap:7px;background:var(--bg);padding:10px 12px;border-radius:7px;border:1px solid var(--border);cursor:pointer;flex:1;font-size:13px"><input type="checkbox" checked /> Sample provided</label>
+    </div>
+    <div class="flex gap-10 mt-16">
+      <button class="btn btn-primary" style="flex:1">Create Campaign</button>
+      <button class="btn btn-outline" onclick="closeModal('create-campaign-modal')">Cancel</button>
+    </div>
+  </div>
+</div>
+
+<!-- OPT-IN MODAL -->
+<div class="modal-overlay" id="optin-modal">
+  <div class="modal">
+    <div class="modal-header">
+      <div><div style="font-size:11px;color:var(--muted);font-weight:600;text-transform:uppercase;margin-bottom:3px">Laneige · Summer Glow Q3</div><div class="modal-title">Opt Into Campaign</div></div>
+      <button class="modal-close" onclick="closeModal('optin-modal')">✕</button>
+    </div>
+    <div class="qualify-banner">✓ You qualify for this campaign! Your metrics meet all requirements.</div>
+    <div style="background:var(--bg);border-radius:8px;padding:14px;margin-bottom:18px;border:1px solid var(--border)">
+      <div style="font-size:12px;font-weight:600;color:var(--muted);margin-bottom:10px">Campaign Details</div>
+      <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;font-size:13px">
+        <div>💰 <strong>$500 + 5%</strong> commission</div>
+        <div>🎬 <strong>3 videos</strong> required</div>
+        <div>📦 Sample <strong>provided</strong></div>
+        <div>📅 Post: <strong>Jul 1–31</strong></div>
+        <div>📝 Draft review: <strong>Required</strong></div>
+        <div>💳 Payment: <strong>Net 30</strong></div>
+      </div>
+    </div>
+    <div class="form-group"><label class="form-label">Confirm Shipping Address</label><input class="form-input" placeholder="123 Main St, Los Angeles, CA 90001" /></div>
+    <div class="form-group"><label class="form-label">Notes (optional)</label><textarea class="form-input" placeholder="Any questions or context for the brand..."></textarea></div>
+    <div style="font-size:12px;color:var(--muted);margin-bottom:14px">By opting in, you agree to the campaign terms, posting deadlines, and deliverable requirements.</div>
+    <div class="flex gap-10">
+      <button class="btn btn-primary" style="flex:1">✓ Confirm Opt-In</button>
+      <button class="btn btn-outline" onclick="closeModal('optin-modal')">Cancel</button>
+    </div>
+  </div>
+</div>
+
+<script>
+  function switchRole(role) {
+    document.querySelectorAll('.role-tab').forEach((t,i) => t.classList.toggle('active', (role==='agency'&&i===0)||(role==='creator'&&i===1)));
+    document.getElementById('agency-app').style.display = role === 'agency' ? 'flex' : 'none';
+    document.getElementById('creator-app').style.display = role === 'creator' ? 'flex' : 'none';
+  }
+  function showPage(id, el) {
+    document.querySelectorAll('#agency-app .view').forEach(v => v.classList.remove('active'));
+    const pg = document.getElementById('page-' + id);
+    if (pg) pg.classList.add('active');
+    document.querySelectorAll('#agency-app .sidebar-item').forEach(s => s.classList.remove('active'));
+    if (el) el.classList.add('active');
+  }
+  function showCreatorPage(id, el) {
+    document.querySelectorAll('#creator-app .view').forEach(v => v.classList.remove('active'));
+    const pg = document.getElementById('page-' + id);
+    if (pg) pg.classList.add('active');
+    document.querySelectorAll('#creator-app .sidebar-item').forEach(s => s.classList.remove('active'));
+    if (el) el.classList.add('active');
+  }
+  function openModal(id) { document.getElementById(id).classList.add('open'); }
+  function closeModal(id) { document.getElementById(id).classList.remove('open'); }
+  document.querySelectorAll('.modal-overlay').forEach(m => {
+    m.addEventListener('click', e => { if(e.target===m) m.classList.remove('open'); });
+  });
+  // sidebar items onclick pass self
+  document.querySelectorAll('#agency-app .sidebar-item').forEach(item => {
+    const orig = item.getAttribute('onclick');
+    if (orig) {
+      item.setAttribute('onclick', orig.replace('showPage(', 'showPage(').replace(')', ', this)'));
+    }
+  });
+  document.querySelectorAll('#creator-app .sidebar-item').forEach(item => {
+    const orig = item.getAttribute('onclick');
+    if (orig) item.setAttribute('onclick', orig.replace('this)', 'this)'));
+  });
+</script>
+</body>
+</html>
